@@ -1,0 +1,71 @@
+id = "io.gizlet.snowrush"
+version = "0.1.0"
+name = "SnowRush"
+kind = "app"
+category = "game"
+description = "Outrun a relentless avalanche as a chunky Supercell-style penguin on twin skis or a snowboard across five procedural mountain zones."
+subcategories = ["arcade", "sports"]
+color = "#1F6FA8"
+license = "MIT"
+runtime = 1
+
+[names]
+zh-CN = "极速雪冲"
+
+[descriptions]
+zh-CN = "化身 Supercell 风格 Q 版小企鹅，自由切换双板或单板，在五大程序化雪山地带极速俯冲、腾空特技、躲避雪崩！"
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/snowrush"
+
+[[packages]]
+target = "aarch64-apple-darwin"
+tier = "full"
+entry = "bin/snowrush"
+
+[[packages]]
+target = "x86_64-apple-darwin"
+tier = "full"
+entry = "bin/snowrush"
+
+[[packages]]
+target = "x86_64-pc-windows-msvc"
+tier = "full"
+entry = "bin/snowrush.exe"
+
+[[controls]]
+button = "dpad"
+action = "Steer / Spin & Flip in air"
+actions = { zh-CN = "转向 / 空中旋转空翻" }
+
+[[controls]]
+button = "a"
+action = "Hop / Confirm / Grab in air"
+actions = { zh-CN = "跳跃 / 确认 / 空中抓板" }
+
+[[controls]]
+button = "b"
+action = "Tuck for speed / Back"
+actions = { zh-CN = "俯冲加速 / 返回" }
+
+[[controls]]
+button = "x"
+action = "Switch Skis / Snowboard"
+actions = { zh-CN = "切换双板 / 单板" }
+
+[[controls]]
+button = "l1"
+action = "Look back at avalanche"
+actions = { zh-CN = "回头看雪崩" }
+
+[[controls]]
+button = "start"
+action = "Pause"
+actions = { zh-CN = "暂停" }
+
+[[controls]]
+button = "select"
+action = "Change language"
+actions = { zh-CN = "切换语言" }

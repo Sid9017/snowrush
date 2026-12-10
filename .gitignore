@@ -1,0 +1,7 @@
+/target
+/dist
+/save
+*.png
+!assets/**/*.png
+!store/**/*.png
+.DS_Store
