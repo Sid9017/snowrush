@@ -5,6 +5,12 @@ use std::path::PathBuf;
 
 const FILE: &str = "progress.txt";
 
+#[cfg(target_os = "emscripten")]
+unsafe extern "C" {
+    fn sr_restore_save();
+    fn sr_flush_save() -> i32;
+}
+
 #[derive(Default)]
 pub struct Save {
     dir: PathBuf,
@@ -20,19 +26,28 @@ pub struct Save {
 
 impl Save {
     pub fn load() -> Self {
+        #[cfg(target_os = "emscripten")]
+        unsafe {
+            sr_restore_save();
+        }
         let explicit = std::env::var_os("GIZLET_SAVE_DIR");
-        let dir = explicit
-            .map(PathBuf::from)
-            .or_else(|| {
-                if cfg!(target_os = "macos") {
-                    std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/io.gizlet.snowrush"))
-                } else if cfg!(windows) {
-                    std::env::var_os("LOCALAPPDATA").map(|b| PathBuf::from(b).join("SnowRush/saves"))
-                } else {
-                    None
-                }
-            })
-            .unwrap_or_else(|| PathBuf::from("save"));
+        let dir = if cfg!(target_os = "emscripten") {
+            PathBuf::from("/save")
+        } else {
+            explicit
+                .map(PathBuf::from)
+                .or_else(|| {
+                    if cfg!(target_os = "macos") {
+                        std::env::var_os("HOME")
+                            .map(|h| PathBuf::from(h).join("Library/Application Support/io.gizlet.snowrush"))
+                    } else if cfg!(windows) {
+                        std::env::var_os("LOCALAPPDATA").map(|b| PathBuf::from(b).join("SnowRush/saves"))
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or_else(|| PathBuf::from("save"))
+        };
 
         let mut s = Self {
             dir,
@@ -85,6 +100,10 @@ impl Save {
         let tmp = self.dir.join(format!("{FILE}.tmp"));
         if std::fs::create_dir_all(&self.dir).is_ok() && std::fs::write(&tmp, self.render()).is_ok() {
             let _ = std::fs::rename(&tmp, self.dir.join(FILE));
+            #[cfg(target_os = "emscripten")]
+            unsafe {
+                let _ = sr_flush_save();
+            }
         }
     }
 }

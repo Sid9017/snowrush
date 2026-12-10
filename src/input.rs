@@ -2,6 +2,7 @@
 //! desktop Frostbeaks shortcuts (Shift tuck, Space hop, Q look-back, Tab swap board).
 
 use gizlet_device_input::{self as device, Frame, InputConfig};
+#[cfg(not(any(feature = "gizlet-os", target_os = "emscripten")))]
 use raylib_sys::{self as ffi, KeyboardKey as K};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -112,7 +113,7 @@ impl Controls {
         let frame = self.input.read(read_time, false);
         self.update(&frame, dt);
 
-        #[cfg(not(feature = "gizlet-os"))]
+        #[cfg(not(any(feature = "gizlet-os", target_os = "emscripten")))]
         unsafe {
             self.key_shift = ffi::IsKeyDown(K::KEY_LEFT_SHIFT as i32) || ffi::IsKeyDown(K::KEY_RIGHT_SHIFT as i32);
             self.key_q = ffi::IsKeyDown(K::KEY_Q as i32);

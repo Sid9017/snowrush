@@ -14,6 +14,8 @@ pub enum Screen {
     Title,
     Playing,
     Result,
+    Icon,
+    Cover,
 }
 
 pub struct App {
@@ -97,7 +99,7 @@ impl App {
 
     pub fn atmosphere(&self) -> Atmosphere {
         match (&self.screen, &self.run) {
-            (Screen::Title, _) => Atmosphere::at_distance(0.0),
+            (Screen::Title | Screen::Icon | Screen::Cover, _) => Atmosphere::at_distance(0.0),
             (_, Some(r)) => Atmosphere::at_distance(r.distance),
             _ => Atmosphere::at_distance(0.0),
         }
@@ -119,6 +121,7 @@ impl App {
             Screen::Title => self.update_title(c),
             Screen::Playing => self.update_playing(dt, c),
             Screen::Result => self.update_result(c),
+            Screen::Icon | Screen::Cover => {}
         }
     }
 

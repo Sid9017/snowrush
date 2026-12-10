@@ -3,17 +3,28 @@ version = "0.1.0"
 name = "SnowRush"
 kind = "app"
 category = "game"
-description = "Outrun a relentless avalanche as a chunky Supercell-style penguin on twin skis or a snowboard across five procedural mountain zones."
+description = "Outrun a relentless avalanche as a chunky cartoon penguin on twin skis or a snowboard across five procedural mountain zones."
 subcategories = ["arcade", "sports"]
-color = "#1F6FA8"
+color = "#1D65B8"
 license = "MIT"
 runtime = 1
+icon = "store/icon.png"
+cover = "store/cover.png"
+web_play = true
+screenshots = [
+  "store/play_skis.png",
+  "store/sunset_board.png",
+  "store/aurora.png",
+  "store/avalanche.png",
+  "store/title.png",
+]
 
-[names]
-zh-CN = "极速雪冲"
+[about]
+en = "store/about.en.md"
+zh-CN = "store/about.zh-CN.md"
 
 [descriptions]
-zh-CN = "化身 Supercell 风格 Q 版小企鹅，自由切换双板或单板，在五大程序化雪山地带极速俯冲、腾空特技、躲避雪崩！"
+zh-CN = "化身 Q 版小企鹅，自由切换双板或单板，在五大程序化雪山地带极速俯冲、腾空特技、躲避雪崩！"
 
 [[packages]]
 target = "aarch64-unknown-linux-gnu"
@@ -35,15 +46,20 @@ target = "x86_64-pc-windows-msvc"
 tier = "full"
 entry = "bin/snowrush.exe"
 
+[[packages]]
+target = "wasm32-unknown-emscripten"
+tier = "full"
+entry = "index.html"
+
 [[controls]]
 button = "dpad"
-action = "Steer / Spin & Flip in air"
-actions = { zh-CN = "转向 / 空中旋转空翻" }
+action = "Steer on snow; spin and flip in air"
+actions = { zh-CN = "转向刻滑 / 空中转体空翻" }
 
 [[controls]]
 button = "a"
-action = "Hop / Confirm / Grab in air"
-actions = { zh-CN = "跳跃 / 确认 / 空中抓板" }
+action = "Hop / Grab in air / Confirm"
+actions = { zh-CN = "跳跃 / 空中抓板 / 确认" }
 
 [[controls]]
 button = "b"
@@ -52,20 +68,25 @@ actions = { zh-CN = "俯冲加速 / 返回" }
 
 [[controls]]
 button = "x"
-action = "Switch Skis / Snowboard"
+action = "Switch Twin Skis / Snowboard"
 actions = { zh-CN = "切换双板 / 单板" }
 
 [[controls]]
-button = "l1"
-action = "Look back at avalanche"
+button = "l"
+action = "Look back at the avalanche"
 actions = { zh-CN = "回头看雪崩" }
 
 [[controls]]
+button = "r"
+action = "Tuck for speed"
+actions = { zh-CN = "俯冲加速" }
+
+[[controls]]
 button = "start"
-action = "Pause"
-actions = { zh-CN = "暂停" }
+action = "Pause or drop in"
+actions = { zh-CN = "暂停或出发" }
 
 [[controls]]
 button = "select"
-action = "Change language"
-actions = { zh-CN = "切换语言" }
+action = "Switch language (EN / 中文)"
+actions = { zh-CN = "切换语言（中/英）" }

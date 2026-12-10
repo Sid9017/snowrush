@@ -1,15 +1,15 @@
-//! SnowRush · 极速雪冲: a 3D Supercell-style chibi penguin downhill ski &
-//! snowboard arcade game inspired by Frostbeaks, built on the Gizlet Rust
-//! raylib architecture.
+//! SnowRush: a 3D Supercell-style chibi penguin downhill ski & snowboard
+//! arcade game inspired by Frostbeaks, built on the Gizlet Rust raylib
+//! architecture.
 //!
 //! Environment:
 //! - `GIZLET_SAVE_DIR`: progress directory (`./save` or platform app support dir).
 //! - `GIZLET_LANG`: `en` for English, Simplified Chinese otherwise.
 //! - `SNOWRUSH_WINDOW=WxH`: desktop window size (default fits monitor nicely).
 //! - `SNOWRUSH_AUTOPILOT=1`: AI skier takes the slope.
-//! - `SNOWRUSH_CAPTURE=FILE.png` with `SNOWRUSH_SCENE` (`title_skis`,
-//!   `title_board`, `play_skis`, `play_board`, `sunset`, `aurora`, `avalanche`,
-//!   `result`): render one frame to PNG and exit cleanly.
+//! - `SNOWRUSH_CAPTURE=FILE.png` with `SNOWRUSH_SCENE` (`icon`, `cover`,
+//!   `title_skis`, `title_board`, `play_skis`, `play_board`, `sunset`,
+//!   `aurora`, `avalanche`): render one frame to PNG and exit cleanly.
 
 mod app;
 mod game;
@@ -32,6 +32,14 @@ use std::ffi::CString;
 
 const KMS: bool = cfg!(feature = "gizlet-os");
 
+#[cfg(target_os = "emscripten")]
+fn browser_framebuffer() -> (i32, i32) {
+    unsafe extern "C" {
+        fn sr_screen_pixels(axis: i32) -> i32;
+    }
+    unsafe { (sr_screen_pixels(0), sr_screen_pixels(1)) }
+}
+
 fn env_size(name: &str) -> Option<(i32, i32)> {
     let v = std::env::var(name).ok()?;
     let (w, h) = v.split_once('x')?;
@@ -49,21 +57,19 @@ fn main() {
             }
         }
         assert!(run.distance > 200.0);
-        println!(
-            "SnowRush check passed: skied {:.0}m with score {}.",
-            run.distance, run.score
-        );
+        println!("SnowRush check passed: skied {:.0}m with score {}.", run.distance, run.score);
         return;
     }
     if std::env::args().nth(1).as_deref() == Some("--version") {
-        println!("snowrush {}", env!("CARGO_PKG_VERSION"));
+        let version = option_env!("GIZLET_APP_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
+        println!("snowrush {version}");
         return;
     }
 
     let capture = std::env::var("SNOWRUSH_CAPTURE").ok();
     let asked = env_size("SNOWRUSH_WINDOW");
     let mut flags = F::FLAG_VSYNC_HINT as u32;
-    if !KMS {
+    if !KMS && !cfg!(target_os = "emscripten") {
         flags |= F::FLAG_MSAA_4X_HINT as u32 | F::FLAG_WINDOW_RESIZABLE as u32 | F::FLAG_WINDOW_HIGHDPI as u32;
     }
     if capture.is_some() {
@@ -77,12 +83,11 @@ fn main() {
             ffi::TraceLogLevel::LOG_ERROR
         } as i32);
         ffi::SetConfigFlags(flags);
-        let (w, h) = if KMS {
-            (0, 0)
-        } else {
-            asked.unwrap_or((960, 720))
-        };
-        ffi::InitWindow(w, h, c"SnowRush · 极速雪冲".as_ptr());
+        #[cfg(not(target_os = "emscripten"))]
+        let (w, h) = if KMS { (0, 0) } else { asked.unwrap_or((960, 720)) };
+        #[cfg(target_os = "emscripten")]
+        let (w, h) = browser_framebuffer();
+        ffi::InitWindow(w, h, c"SnowRush".as_ptr());
         if !ffi::IsWindowReady() || ffi::rlGetShaderIdDefault() == 0 {
             eprintln!("snowrush: failed to open graphics window");
             std::process::exit(1);
@@ -91,7 +96,7 @@ fn main() {
         ffi::rlSetRenderBatchActive(batch.as_mut());
         ffi::SetExitKey(0);
         ffi::SetTargetFPS(60);
-        if !KMS {
+        if !KMS && !cfg!(target_os = "emscripten") {
             ffi::SetWindowMinSize(320, 240);
         }
         batch
@@ -111,7 +116,21 @@ fn main() {
     let mut frames_left = capture.as_ref().map(|_| setup_capture(&mut app));
 
     let start = unsafe { ffi::GetTime() };
+    #[cfg(target_os = "emscripten")]
+    let mut framebuffer = unsafe { (ffi::GetScreenWidth(), ffi::GetScreenHeight()) };
+    #[cfg(target_os = "emscripten")]
+    let mut reported_screen = None;
+
     while !unsafe { ffi::WindowShouldClose() } {
+        #[cfg(target_os = "emscripten")]
+        {
+            let next = browser_framebuffer();
+            if next != framebuffer {
+                unsafe { ffi::SetWindowSize(next.0, next.1) };
+                framebuffer = next;
+            }
+        }
+
         let dt = if capture.is_some() {
             1.0 / 60.0
         } else {
@@ -122,6 +141,16 @@ fn main() {
 
         if capture.is_none() {
             app.update(dt, &controls);
+        }
+
+        #[cfg(target_os = "emscripten")]
+        if reported_screen != Some((app.screen, app.paused)) {
+            unsafe extern "C" {
+                fn emscripten_run_script(script: *const std::ffi::c_char);
+            }
+            let script = CString::new(format!("globalThis.srScreen('{:?}', {})", app.screen, app.paused)).unwrap();
+            unsafe { emscripten_run_script(script.as_ptr()) };
+            reported_screen = Some((app.screen, app.paused));
         }
 
         let view = gfx::begin_frame();
@@ -181,6 +210,12 @@ fn setup_capture(app: &mut App) -> u32 {
     let scene = std::env::var("SNOWRUSH_SCENE").unwrap_or_else(|_| "title_skis".into());
     app.time = 1.2;
     match scene.as_str() {
+        "icon" => {
+            app.screen = Screen::Icon;
+        }
+        "cover" => {
+            app.screen = Screen::Cover;
+        }
         "title_skis" => {
             app.screen = Screen::Title;
             app.style = RideStyle::Skis;

@@ -382,11 +382,6 @@ pub fn text(s: &str, x: f32, y: f32, size: f32, color: Color, align: Align) -> f
     })
 }
 
-pub fn text_shadow(s: &str, x: f32, y: f32, size: f32, color: Color, shadow: Color, d: f32, align: Align) -> f32 {
-    text(s, x + d, y + d, size, shadow, align);
-    text(s, x, y, size, color, align)
-}
-
 pub fn text_outline(s: &str, x: f32, y: f32, size: f32, color: Color, outline: Color, d: f32, align: Align) -> f32 {
     for (ox, oy) in [(-d, 0.0), (d, 0.0), (0.0, -d), (0.0, d), (-d * 0.7, d * 0.7), (d * 0.7, d * 0.7)] {
         text(s, x + ox, y + oy, size, outline, align);

@@ -90,7 +90,124 @@ pub fn draw_3d(app: &mut App) {
     match app.screen {
         Screen::Title => draw_title_3d(app),
         Screen::Playing | Screen::Result => draw_run_3d(app),
+        Screen::Icon => draw_icon_3d(app),
+        Screen::Cover => draw_cover_3d(app),
     }
+}
+
+fn draw_icon_3d(app: &mut App) {
+    let atm = Atmosphere::at_distance(0.0);
+    // Tight heroic bust portrait with breathing room around the top pom-pom for rounded icon masks
+    let cam_pos = v3(0.30, 1.24, 2.75);
+    let cam_target = v3(0.0, 1.04, 0.0);
+    let cam = Camera3D {
+        position: ffi::Vector3 { x: cam_pos.x, y: cam_pos.y, z: cam_pos.z },
+        target: ffi::Vector3 { x: cam_target.x, y: cam_target.y, z: cam_target.z },
+        up: ffi::Vector3 { x: 0.0, y: 1.0, z: 0.0 },
+        fovy: 34.0,
+        projection: ffi::CameraProjection::CAMERA_PERSPECTIVE as i32,
+    };
+    app.gl.set_atmosphere(&atm, cam_pos);
+    unsafe { ffi::BeginMode3D(cam) };
+    let pose = Pose {
+        style: Some(RideStyle::Skis),
+        steer: 0.12,
+        tuck: 0.0,
+        speed_norm: 0.35,
+        air_time: 0.0,
+        grab: false,
+        spin_yaw: 0.0,
+        flip_pitch: 0.0,
+        slope_pitch: -0.05,
+        crashed: 0.0,
+        snowball: 0.0,
+        time: 0.8,
+    };
+    app.penguin.draw(&mut app.gl, v3(0.0, 0.0, 0.0), -0.18, &pose, 2.1);
+    unsafe { ffi::EndMode3D() };
+}
+
+fn draw_cover_3d(app: &mut App) {
+    let mountain = Mountain::new(2026);
+    let atm = app.atmosphere();
+    // Cover z from -28..+156 so bright snow ground fills the entire foreground and ridge
+    app.terrain.update(&mountain, 0.0, 0.0, &[], &[]);
+
+    let py = mountain.base_height(0.0, 0.0);
+    let cam_pos = v3(0.0, py + 2.25, 6.2);
+    let cam_target = v3(0.0, py + 1.05, 0.0);
+    let cam = Camera3D {
+        position: ffi::Vector3 { x: cam_pos.x, y: cam_pos.y, z: cam_pos.z },
+        target: ffi::Vector3 { x: cam_target.x, y: cam_target.y, z: cam_target.z },
+        up: ffi::Vector3 { x: 0.0, y: 1.0, z: 0.0 },
+        fovy: 38.0,
+        projection: ffi::CameraProjection::CAMERA_PERSPECTIVE as i32,
+    };
+    app.gl.set_atmosphere(&atm, cam_pos);
+    unsafe { ffi::BeginMode3D(cam) };
+
+    app.terrain.draw(&mut app.gl);
+
+    // Scenic snow pines and glacier seracs anchored into the real snow terrain on left & right flanks
+    for &(px, pz, sc) in &[
+        (-5.2, -3.2, 0.72),
+        (-3.6, -5.5, 0.60),
+        (5.2, -3.0, 0.72),
+        (3.6, -5.6, 0.60),
+    ] {
+        let y = mountain.base_height(px, pz) - 0.45;
+        let m = M4::scale(sc, sc, sc).then(&M4::translate(v3(px, y, pz)));
+        app.gl.draw_mesh(&app.props.pine, &m, rgb(0xFFFFFF), 0.35, 0.0, 0.5);
+        app.gl.draw_outline(&app.props.pine, &m, 1.3, rgb(0x161B2E));
+    }
+    for &(sx, sz, sc) in &[(-6.4, -1.8, 0.65), (6.4, -1.8, 0.65)] {
+        let y = mountain.base_height(sx, sz) - 0.55;
+        let m = M4::scale(sc, sc * 1.05, sc).then(&M4::translate(v3(sx, y, sz)));
+        app.gl.draw_mesh(&app.props.serac, &m, rgb(0xFFFFFF), 0.55, 0.08, 0.5);
+        app.gl.draw_outline(&app.props.serac, &m, 1.2, rgb(0x1E3A5F));
+    }
+
+    // Left hero: Twin Skis speed carve grounded on snow!
+    let y_skis = mountain.base_height(-1.55, 0.35);
+    let p_skis = v3(-1.55, y_skis, 0.35);
+    draw_blob_shadow(p_skis + v3(0.0, 0.04, 0.0), 0.88);
+    let pose_skis = Pose {
+        style: Some(RideStyle::Skis),
+        steer: 0.36,
+        tuck: 0.18,
+        speed_norm: 0.85,
+        air_time: 0.0,
+        grab: false,
+        spin_yaw: 0.0,
+        flip_pitch: 0.0,
+        slope_pitch: -0.05,
+        crashed: 0.0,
+        snowball: 0.0,
+        time: 1.4,
+    };
+    app.penguin.draw(&mut app.gl, p_skis, 0.28, &pose_skis, 1.7);
+
+    // Right hero: Snowboard airborne Method grab over snow!
+    let y_board = mountain.base_height(1.55, 0.20);
+    let p_board = v3(1.55, y_board + 0.45, 0.20);
+    draw_blob_shadow(v3(1.55, y_board + 0.04, 0.20), 0.68);
+    let pose_board = Pose {
+        style: Some(RideStyle::Snowboard),
+        steer: -0.45,
+        tuck: 0.0,
+        speed_norm: 0.9,
+        air_time: 0.4,
+        grab: true,
+        spin_yaw: 0.0,
+        flip_pitch: -0.08,
+        slope_pitch: -0.04,
+        crashed: 0.0,
+        snowball: 0.0,
+        time: 1.4,
+    };
+    app.penguin.draw(&mut app.gl, p_board, -0.25, &pose_board, 1.7);
+
+    unsafe { ffi::EndMode3D() };
 }
 
 fn draw_title_3d(app: &mut App) {
@@ -337,6 +454,21 @@ fn draw_avalanche(run: &Run, gl: &mut Gl, puff: &ffi::Mesh) {
 // ---- 2D Supercell / Frostbeaks Overlay UI --------------------------------
 
 pub fn draw_2d(app: &App, controls: &Controls) {
+    if app.screen == Screen::Icon {
+        // Soft sunlit glow behind portrait + crisp snowflakes; zero text for clean 64x64 readability
+        gfx::circle(72.0, 88.0, 12.0, fade(rgb(0xFFFFFF), 0.28));
+        gfx::circle(548.0, 112.0, 15.0, fade(rgb(0xFFFFFF), 0.24));
+        gfx::circle(108.0, 390.0, 10.0, fade(rgb(0xFFFFFF), 0.22));
+        gfx::circle(534.0, 360.0, 12.0, fade(rgb(0xFFFFFF), 0.22));
+        return;
+    }
+    if app.screen == Screen::Cover {
+        draw_falling_snow(app);
+        // Clean bold hero title centered at top of the 16:9 key art (no small text)
+        gfx::text_outline("SNOWRUSH", 320.0, 26.0, 74.0, rgb(0xFFFFFF), rgb(0x14213D), 4.2, Align::Center);
+        gfx::grad_h(176.0, 106.0, 288.0, 6.0, rgb(0x2DD4BF), rgb(0xFF7B00));
+        return;
+    }
     draw_falling_snow(app);
     match app.screen {
         Screen::Title => draw_title_ui(app, controls),
@@ -350,6 +482,7 @@ pub fn draw_2d(app: &App, controls: &Controls) {
             draw_hud(app, controls);
             draw_result_overlay(app);
         }
+        Screen::Icon | Screen::Cover => {}
     }
 }
 
@@ -385,10 +518,6 @@ fn draw_title_ui(app: &App, c: &Controls) {
     gfx::text_outline("SNOWRUSH", 26.0, 38.0, 48.0, rgb(0xFFFFFF), rgb(0x14213D), 3.0, Align::Left);
     // Signature Frostbeaks gradient bar under title
     gfx::grad_h(28.0, 92.0, 176.0, 5.0, rgb(0x2DD4BF), rgb(0xFF7B00));
-
-    if zh {
-        gfx::text_shadow("极速雪冲", 28.0, 102.0, 20.0, rgb(0xFFE066), rgb(0x14213D), 2.0, Align::Left);
-    }
 
     // Best record badge bottom-left
     if app.save.best_distance > 0 {
@@ -481,7 +610,7 @@ fn draw_title_ui(app: &App, c: &Controls) {
     gfx::rrect(px + 22.0, btn_y + 2.0 - pulse * 0.4, pw - 44.0, 15.0, 8.0, fade(rgb(0xFFFFFF), 0.35));
     gfx::rrect_lines(px + 18.0, btn_y - pulse * 0.4, pw - 36.0, 42.0, 14.0, 2.2, rgb(0x14213D));
     gfx::text_outline(
-        if zh { "出发滑雪  DROP IN!" } else { "DROP IN!" },
+        if zh { "出发滑雪!" } else { "DROP IN!" },
         px + pw * 0.5,
         btn_y + 10.0 - pulse * 0.4,
         22.0,

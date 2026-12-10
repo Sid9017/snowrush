@@ -1,6 +1,6 @@
-# SnowRush · 极速雪冲
+# SnowRush
 
-A 3D Supercell-style chibi penguin downhill skiing & snowboarding arcade game inspired by **Frostbeaks**, built with the **Gizlet Rust + raylib 6.0** architecture.
+A 3D cartoon penguin downhill skiing & snowboarding arcade game inspired by **Frostbeaks**, built on the **Gizlet Rust + raylib 6.0** architecture.
 
 ## Highlights
 
@@ -8,9 +8,9 @@ A 3D Supercell-style chibi penguin downhill skiing & snowboarding arcade game in
 - **Twin Skis vs Snowboard**:
   - **Twin Skis**: Forward alpine stance with twin neon-gold skis & poles, twin parallel snow tracks, higher top speed & glare-ice control.
   - **Snowboard**: 62° sideways regular stance on a flame-orange twin-tip board, wide single carving trench, faster turns & spins, +20% trick score bonus.
-- **Frostbeaks Core Loop**:
-  - Deterministic seeded endless mountain with 5 looping alpine bands (*Alpine Forest*, *Glacier Field*, *Boulder Gorge*, *Icefall*, *Summit Night*) and narrowing ski corridors.
-  - Carve, tuck for speed (trading turn authority), launch kickers & step drops for spins/flips/grabs, smash snowmen/fences/slalom gates to keep combos alive, surf glare ice, collect herrings, get rolled into a snowball on boulder clips, and outrun the avalanche (hold `Q` / `L1` to look back!).
+- **Endless Procedural Mountain**:
+  - Deterministic seeded slopes with 5 looping alpine bands (*Alpine Forest*, *Glacier Field*, *Boulder Gorge*, *Icefall*, *Summit Night*) and narrowing ski corridors.
+  - Carve, tuck for speed, launch kickers & step drops for spins/flips/grabs, smash snowmen/fences/slalom gates to extend combos, surf glare ice, collect herrings, get balled on boulder clips, and outrun the avalanche (hold `Q` / `L` to look back).
   - Dynamic sky & lighting cycling through Alpine Morning, Golden Hour, Twilight Squall, and Aurora Night.
 
 ## Controls
@@ -19,16 +19,18 @@ A 3D Supercell-style chibi penguin downhill skiing & snowboarding arcade game in
 | --- | --- | --- |
 | Steer / Air Spin | `A` / `D` or `←` / `→` | D-Pad / Left Stick |
 | Hop / Grab in air | `Space` / `K` / `Enter` | `A` |
-| Tuck for speed | `Shift` / `S` / `J` | `B` / `R1` |
+| Tuck for speed | `Shift` / `S` / `J` | `B` / `R` |
 | Air Front / Back Flip | `W` / `S` or `↑` / `↓` | `Up` / `Down` |
 | Switch Skis / Snowboard | `Tab` / `I` | `X` |
-| Look Back at Avalanche | `Q` | `L1` |
+| Look Back at Avalanche | `Q` | `L` |
 | Pause | `Esc` / `P` | `Start` |
-| Switch Language (中文/EN) | `L` / `O` | `Select` |
+| Switch Language (EN/中文) | `L` / `O` | `Select` |
 
-## Build & Run
+## Build, Test & Package
 
 ```bash
 ./scripts/dev.sh run
 ./scripts/dev.sh test
+./scripts/dev.sh package aarch64-apple-darwin
+./scripts/dev.sh shots
 ```

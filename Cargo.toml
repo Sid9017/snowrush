@@ -1,6 +1,6 @@
 [package]
 name = "snowrush"
-description = "SnowRush · 极速雪冲: a 3D Supercell-style chibi penguin downhill ski & snowboard arcade game for Gizlet OS."
+description = "SnowRush: a 3D cartoon penguin downhill ski & snowboard arcade game for Gizlet OS."
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
